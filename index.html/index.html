@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ハニーのカサンドラ症候群チェックツール</title>
+    <style>
+        :root {
+            --primary-color: #ff8c42; /* 元気が出るオレンジ */
+            --secondary-color: #ffcc80; /* 優しく支える薄いオレンジ */
+            --bg-color: #fffaf0; /* 温かみのあるアイボリー */
+            --text-color: #5d4037; /* 柔らかいブラウン */
+            --accent-color: #8d6e63; /* 落ち着いたアースカラー */
+            --white: #ffffff;
+            --card-shadow: 0 4px 15px rgba(255, 140, 66, 0.15);
+        }
+
+        body {
+            font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.7;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 40px 20px;
+            background-color: var(--white);
+            border-radius: 20px;
+            box-shadow: var(--card-shadow);
+            border-top: 6px solid var(--primary-color);
+        }
+
+        h1 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            font-size: 1.8rem;
+        }
+
+        .subtitle {
+            font-size: 0.95rem;
+            color: var(--accent-color);
+        }
+
+        .card {
+            background-color: var(--white);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 25px;
+            box-shadow: var(--card-shadow);
+            transition: transform 0.3s ease;
+        }
+
+        h2 {
+            color: var(--primary-color);
+            font-size: 1.3rem;
+            border-bottom: 2px solid var(--secondary-color);
+            padding-bottom: 10px;
+            margin-top: 0;
+        }
+
+        /* チェックリスト */
+        .checklist-item {
+            display: block;
+            margin-bottom: 15px;
+            cursor: pointer;
+            padding: 10px;
+            border-radius: 8px;
+            transition: background-color 0.2s;
+        }
+
+        .checklist-item:hover {
+            background-color: #fff3e0;
+        }
+
+        .checklist-item input {
+            margin-right: 12px;
+            transform: scale(1.3);
+            accent-color: var(--primary-color);
+        }
+
+        .checklist-text {
+            font-size: 1rem;
+        }
+
+        .btn-area {
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .action-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 15px 50px;
+            font-size: 1.1rem;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.2s;
+            box-shadow: 0 4px 10px rgba(255, 140, 66, 0.4);
+            font-weight: bold;
+        }
+
+        .action-btn:hover {
+            background-color: #f57c00;
+            transform: translateY(-2px);
+        }
+
+        /* 結果エリア */
+        #result-area {
+            display: none;
+            animation: fadeIn 0.8s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 20px;
+            background-color: #fff3e0;
+            border-radius: 10px;
+            color: var(--text-color);
+            font-weight: bold;
+            font-size: 1.2rem;
+            border: 2px solid var(--secondary-color);
+        }
+
+        .advice-box {
+            margin-top: 20px;
+        }
+        
+        .advice-content {
+            display: none;
+        }
+        
+        .advice-content.active {
+            display: block;
+        }
+
+        .advice-item {
+            margin-bottom: 20px;
+            border-left: 5px solid var(--primary-color);
+            padding-left: 15px;
+            background-color: #fffcf7;
+            padding: 15px;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .advice-item h3 {
+            margin: 0 0 8px 0;
+            color: var(--primary-color);
+            font-size: 1.1rem;
+        }
+
+        .advice-item p {
+            margin: 0;
+            font-size: 0.95rem;
+        }
+
+        /* タブメニュー */
+        .tabs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            background-color: #fff3e0;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            color: var(--text-color);
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active {
+            background-color: var(--primary-color);
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .resource-link {
+            display: block;
+            background-color: #fff;
+            padding: 15px;
+            border-radius: 8px;
+            text-decoration: none;
+            color: var(--text-color);
+            margin-bottom: 10px;
+            border: 1px solid #eee;
+            transition: background-color 0.2s, border-color 0.2s;
+        }
+        .resource-link:hover {
+            background-color: #fff8e1;
+            border-color: var(--secondary-color);
+        }
+        .resource-link strong {
+            color: var(--primary-color);
+            display: block;
+            margin-bottom: 3px;
+        }
+
+        /* ハニーサロンへの誘導ボタン */
+        .salon-btn {
+            display: block;
+            background-color: #e65100; /* 少し濃いオレンジで強調 */
+            color: white;
+            text-align: center;
+            padding: 15px 20px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 10px rgba(230, 81, 0, 0.3);
+            transition: transform 0.2s, background-color 0.2s;
+            border: 2px solid #ffe0b2;
+        }
+        .salon-btn:hover {
+            background-color: #bf360c;
+            transform: translateY(-2px);
+        }
+        .salon-btn::before {
+            content: "💎";
+            margin-right: 8px;
+        }
+
+        .disclaimer {
+            margin-top: 40px;
+            font-size: 0.8rem;
+            color: #999;
+            text-align: center;
+        }
+
+        @media (max-width: 600px) {
+            h1 { font-size: 1.5rem; }
+            .card { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>ハニーのカサンドラ症候群チェックツール</h1>
+        <p class="subtitle">あなたは一人ではありません。<br>今の気持ちを見つめ直し、少しだけ心を軽くするお手伝いをします。</p>
+    </header>
+
+    <!-- チェックリスト -->
+    <section class="card">
+        <h2>今のあなたの状態を教えてください</h2>
+        <p style="font-size: 0.9rem; margin-bottom: 20px;">当てはまるものにチェックを入れてください。</p>
+        
+        <div id="checklist">
+            <label class="checklist-item"><input type="checkbox" value="1"> <span class="checklist-text">パートナーに気持ちを伝えても、暖簾に腕押しのような反応しか返ってこない。</span></label>
+            <label class="checklist-item"><input type="checkbox" value="1"> <span class="checklist-text">「私が悪いのかな？」「私の伝え方が下手なのかな？」と自分を責めてしまう。</span></label>
+            <label class="checklist-item"><input type="checkbox" value="1"> <span class="checklist-text">パートナーは仕事ができたり、外面が良いため、周囲に悩みを理解してもらえない。</span></label>
+            <label class="checklist-item"><input type="checkbox" value="1"> <span class="checklist-text">パートナーと一緒にいると、一人でいる時よりも孤独を感じる。</span></label>
+            <label class="checklist-item"><input type="checkbox" value="1"> <span class="checklist-text">原因不明の頭痛、めまい、不眠、抑うつ気分などが続いている。</span></label>
+            <label class="checklist-item"><input type="checkbox" value="1"> <span class="checklist-text">パートナーの予測不能な怒りや、こだわりの強さに振り回されて疲弊している。</span></label>
+            <label class="checklist-item"><input type="checkbox" value="1"> <span class="checklist-text">「もう何を言っても無駄だ」と、諦めの気持ちが強い。</span></label>
+            <label class="checklist-item"><input type="checkbox" value="1"> <span class="checklist-text">カサンドラ症候群に関する本や記事を読むと、自分のことだと強く感じる。</span></label>
+        </div>
+
+        <div class="btn-area">
+            <button class="action-btn" onclick="analyze()">診断・アドバイスを見る</button>
+        </div>
+    </section>
+
+    <!-- 結果表示エリア -->
+    <div id="result-area">
+        
+        <!-- 診断結果メッセージ -->
+        <section class="card">
+            <div class="result-header" id="result-message">
+                <!-- JSでメッセージ挿入 -->
+            </div>
+            <p id="result-detail" style="text-align: center; font-size: 0.95rem;">
+                <!-- JSで詳細挿入 -->
+            </p>
+        </section>
+
+        <!-- アドバイスダッシュボード -->
+        <section class="card">
+            <h2>あなたへの処方箋（アドバイス）</h2>
+            
+            <div class="tabs">
+                <button class="tab-btn active" onclick="showTab('mindset')">心の持ち方</button>
+                <button class="tab-btn" onclick="showTab('communication')">接し方の工夫</button>
+                <button class="tab-btn" onclick="showTab('action')">具体的な行動</button>
+            </div>
+
+            <div id="advice-container" class="advice-box">
+                <!-- 心の持ち方 -->
+                <div id="mindset" class="advice-content active">
+                    <div class="advice-item">
+                        <h3>あなたは悪くありません</h3>
+                        <p>コミュニケーション不全は、脳の特性の違いによる「事故」のようなものです。あなたの努力不足でも、愛情不足でもありません。まずは自分を責めるのをやめましょう。</p>
+                    </div>
+                    <div class="advice-item">
+                        <h3>「わかってもらいたい」を手放す</h3>
+                        <p>辛い選択ですが、「情緒的な共感」をパートナーに求めるのを一旦諦めることが、あなたの心を守る防壁になります。期待値を下げることは、冷たさではなく自己防衛です。</p>
+                    </div>
+                    <div class="advice-item">
+                        <h3>自分軸を取り戻す</h3>
+                        <p>パートナー中心の生活になっていませんか？ ほんの少しでも良いので、「自分が楽しいと感じること」「自分だけの時間」を確保し、枯渇したエネルギーを充電してください。</p>
+                    </div>
+                </div>
+
+                <!-- 接し方の工夫 -->
+                <div id="communication" class="advice-content">
+                    <div class="advice-item">
+                        <h3>感情ではなく「情報」で伝える</h3>
+                        <p>「寂しい」「察してほしい」という感情言語は伝わりにくい場合があります。「〇〇をしてくれると助かる」「△△の時は□□と言ってほしい」と、取扱説明書のように具体的に伝えましょう。</p>
+                    </div>
+                    <div class="advice-item">
+                        <h3>視覚的に伝える</h3>
+                        <p>口頭での指示や相談が伝わりにくい場合は、LINEやメモ、図解などを使って視覚的に情報を提示すると、スムーズに伝わることがあります。</p>
+                    </div>
+                    <div class="advice-item">
+                        <h3>「No」は否定ではないと知る</h3>
+                        <p>パートナーの拒絶や無反応は、あなた自身を否定しているのではなく、単に「情報処理が追いついていない」だけのことが多いです。深読みせず、事実だけを受け取りましょう。</p>
+                    </div>
+                </div>
+
+                <!-- 具体的な行動 -->
+                <div id="action" class="advice-content">
+                    <div class="advice-item">
+                        <h3>第三者と繋がる（自助グループ）</h3>
+                        <p>同じ悩みを持つ人たちと話すことが、最大の特効薬です。「わかってもらえた」という体験が、あなたの自尊心を回復させます。SNSや地域の自助会を探してみましょう。</p>
+                    </div>
+                    <div class="advice-item">
+                        <h3>物理的な距離を置く</h3>
+                        <p>心身の不調が強い場合は、寝室を分ける、週末だけ別々に過ごす、一時的に実家に帰るなど、物理的に離れる時間を作ってください。別居も「逃げ」ではなく立派な「療養」です。</p>
+                    </div>
+                    <div class="advice-item">
+                        <h3>専門家に相談する</h3>
+                        <p>発達障害に理解のあるカウンセラーや心療内科を探しましょう。全ての専門家がカサンドラに詳しいわけではないため、「カサンドラ外来」などをキーワードに探すのがおすすめです。</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 相談先・リソース -->
+        <section class="card">
+            <h2>相談先・リソースの例</h2>
+            
+            <!-- 追加ボタン -->
+            <a href="https://a98ditre.autosns.app/line" target="_blank" class="salon-btn">
+                カサンドラを解決する！ハニーサロンの詳細を見る
+            </a>
+
+            <a href="https://ameblo.jp/honey7893/" target="_blank" class="resource-link">
+                <strong>📝 ハニーのブログを読む</strong>
+                カサンドラ症候群に関する情報や日々の思いを綴っています。
+            </a>
+
+            <!-- 追加ボタン -->
+            <a href="https://lin.ee/8lkj54K" target="_blank" class="resource-link">
+                <strong>🤝 ピアサポートハピネス倶楽部への案内</strong>
+                同じ悩みを持つ仲間と繋がれる場所です。
+            </a>
+
+            <a href="#" class="resource-link" onclick="return false;">
+                <strong>📞 #8008（はれれば）</strong>
+                DV相談ナビですが、精神的なDV（モラハラなど）の相談窓口としても機能しています。
+            </a>
+            <a href="#" class="resource-link" onclick="return false;">
+                <strong>🏥 発達障害者支援センター</strong>
+                ご本人だけでなく、ご家族からの相談も受け付けている公的な機関です。
+            </a>
+        </section>
+    </div>
+
+    <div class="disclaimer">
+        ※本ツールは自己理解の補助を目的としており、医学的な診断を行うものではありません。<br>
+        心身の不調が著しい場合は、無理をせず心療内科などの専門機関にご相談ください。
+    </div>
+</div>
+
+<script>
+    function analyze() {
+        // チェック数をカウント
+        const checkboxes = document.querySelectorAll('#checklist input[type="checkbox"]');
+        let checkedCount = 0;
+        checkboxes.forEach(box => {
+            if (box.checked) checkedCount++;
+        });
+
+        // 結果メッセージの分岐
+        const resultMessage = document.getElementById('result-message');
+        const resultDetail = document.getElementById('result-detail');
+        
+        let level = "";
+        let color = "";
+
+        if (checkedCount <= 2) {
+            level = "軽度・予備軍";
+            color = "#7cb342"; // Fresh Green
+            resultMessage.innerHTML = `現在の状態：<span style="color:${color}">${level}</span>`;
+            resultDetail.innerHTML = `少し疲れが溜まっているかもしれません。<br>今のうちに正しい知識をつけ、自分一人の時間を大切にする習慣をつけましょう。<br>無理して合わせすぎないことが大切です。`;
+        } else if (checkedCount <= 5) {
+            level = "中度・要注意";
+            color = "#fb8c00"; // Orange
+            resultMessage.innerHTML = `現在の状態：<span style="color:${color}">${level}</span>`;
+            resultDetail.innerHTML = `かなり辛い思いをされていますね。<br>「共感してもらえない孤独」が心を蝕んでいます。<br>これ以上頑張りすぎず、第三者や自助グループと繋がることを強くおすすめします。`;
+        } else {
+            level = "重度・限界";
+            color = "#e53935"; // Red
+            resultMessage.innerHTML = `現在の状態：<span style="color:${color}">${level}</span>`;
+            resultDetail.innerHTML = `心が悲鳴を上げています。あなたはもう十分すぎるほど頑張りました。<br>これ以上、関係修復にエネルギーを使うのは危険かもしれません。<br>まずは物理的な距離を置くなど、<strong>「自分を守ること」</strong>を最優先してください。`;
+        }
+
+        // 結果エリアを表示
+        document.getElementById('result-area').style.display = 'block';
+        
+        // スムーズスクロール
+        document.getElementById('result-area').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function showTab(tabId) {
+        // タブボタンのスタイルリセット
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.classList.remove('active');
+        });
+        // コンテンツを非表示
+        document.querySelectorAll('.advice-content').forEach(content => {
+            content.classList.remove('active');
+        });
+
+        // クリックされたタブをアクティブに
+        event.currentTarget.classList.add('active');
+        document.getElementById(tabId).classList.add('active');
+    }
+</script>
+
+</body>
+</html>
